@@ -1,0 +1,37 @@
+name: Build Liquid Glass Client
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Repository ophalen
+      uses: actions/checkout@v4
+
+    - name: Java 21 instellen
+      uses: actions/setup-java@v5 # Geüpdatet naar v5 om de waarschuwing op te lossen
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - name: Gradle voorbereiden
+      uses: gradle/actions/setup-gradle@v4 # Geüpdatet naar de nieuwste actie
+      with:
+        gradle-version: '8.7'
+        cache-disabled: true
+
+    - name: Client Bouwen
+      run: gradle build --info # Vraagt om uitgebreide foutmeldingen
+
+    - name: JAR bestand opslaan (Artifact)
+      uses: actions/upload-artifact@v4
+      with:
+        name: Liquid-Glass-Client-Jar
+        path: build/libs/*.jar
