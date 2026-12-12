@@ -1,0 +1,37 @@
+name: Build Liquid Glass Client
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch: # Dit zorgt ervoor dat je de build ook handmatig kunt starten met een knop
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Repository ophalen
+      uses: actions/checkout@v4
+
+    - name: Java 21 instellen
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+
+    - name: Gradle voorbereiden
+      uses: gradle/actions/setup-gradle@v3
+
+    - name: Rechten geven aan gradlew (Linux/Mac)
+      run: chmod +x ./gradlew
+
+    - name: Client Bouwen
+      run: ./gradlew build
+
+    - name: JAR bestand opslaan (Artifact)
+      uses: actions/upload-artifact@v4
+      with:
+        name: Liquid-Glass-Client-Jar
+        path: build/libs/*.jar
