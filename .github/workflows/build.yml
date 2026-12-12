@@ -5,7 +5,7 @@ on:
     branches: [ "main", "master" ]
   pull_request:
     branches: [ "main", "master" ]
-  workflow_dispatch: # Dit zorgt ervoor dat je de build ook handmatig kunt starten met een knop
+  workflow_dispatch:
 
 jobs:
   build:
@@ -23,12 +23,12 @@ jobs:
 
     - name: Gradle voorbereiden
       uses: gradle/actions/setup-gradle@v3
-
-    - name: Rechten geven aan gradlew (Linux/Mac)
-      run: chmod +x ./gradlew
+      with:
+        gradle-version: '8.7'
+        cache-disabled: true # Dit omzeilt de huidige GitHub Error 400 storing
 
     - name: Client Bouwen
-      run: ./gradlew build
+      run: gradle build # Gebruikt de ingebouwde 'gradle' in plaats van './gradlew'
 
     - name: JAR bestand opslaan (Artifact)
       uses: actions/upload-artifact@v4
